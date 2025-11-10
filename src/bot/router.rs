@@ -11,6 +11,17 @@ use super::{
     handle_callback,
 };
 
+/// Macro to create endpoint with context injection
+macro_rules! with_ctx {
+    ($ctx:expr, $handler:expr) => {{
+        let ctx = $ctx.clone();
+        move |bot: Bot, msg: Message| {
+            let ctx = ctx.clone();
+            async move { $handler(bot, msg, ctx).await }
+        }
+    }};
+}
+
 /// Build the main dispatcher handler with all routes
 pub fn build_handler(ctx: Arc<BotContext>) -> UpdateHandler<RequestError> {
     // Command filter closure
@@ -33,101 +44,47 @@ pub fn build_handler(ctx: Arc<BotContext>) -> UpdateHandler<RequestError> {
                 // /chat
                 .branch(
                     dptree::filter(is_cmd("/chat"))
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_chat(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_chat))
                 )
                 // /switch_model
                 .branch(
                     dptree::filter(is_cmd("/switch_model"))
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_switch_model(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_switch_model))
                 )
                 // /switch_context
                 .branch(
                     dptree::filter(is_cmd("/switch_context"))
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_switch_context(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_switch_context))
                 )
                 // /list_contexts
                 .branch(
                     dptree::filter(is_cmd("/list_contexts"))
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_list_contexts(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_list_contexts))
                 )
                 // /new_context
                 .branch(
                     dptree::filter(is_cmd("/new_context"))
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_new_context(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_new_context))
                 )
                 // /providers
                 .branch(
                     dptree::filter(is_cmd("/providers"))
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_providers(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_providers))
                 )
                 // Photo messages
                 .branch(
                     dptree::filter(|msg: Message| msg.photo().is_some())
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_photo_message(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_photo_message))
                 )
                 // Video messages
                 .branch(
                     dptree::filter(|msg: Message| msg.video().is_some())
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_video_message(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_video_message))
                 )
                 // Text messages (fallback)
                 .branch(
                     dptree::filter(|msg: Message| msg.text().is_some())
-                        .endpoint({
-                            let ctx = ctx.clone();
-                            move |bot: Bot, msg: Message| {
-                                let ctx = ctx.clone();
-                                async move { handle_text_message(bot, msg, ctx).await }
-                            }
-                        })
+                        .endpoint(with_ctx!(ctx, handle_text_message))
                 ),
         )
         // Callback queries

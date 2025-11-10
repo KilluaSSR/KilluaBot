@@ -28,7 +28,6 @@ impl ResponseService {
         user_id: UserId,
         parts: Vec<ContentPart>,
     ) -> Result<String, BotError> {
-        // 🚀 PERFORMANCE: Send "thinking" message IMMEDIATELY before any DB operations
         let thinking_msg = bot
             .send_message(chat_id, "💭 正在思考...")
             .await
